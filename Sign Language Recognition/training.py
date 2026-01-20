@@ -1,4 +1,5 @@
 from sklearn.metrics import precision_score, recall_score, f1_score
+import os
 import torch
 from torch.nn import CrossEntropyLoss
 from torch.optim import Adam
@@ -85,7 +86,10 @@ def plotLossGraph(trainLosses, valLosses):
 
 # Load data.
 # data = pd.read_excel("../Data/alphabet_data.xlsx", header=0)
-data = pd.read_excel("../Data/numbers_data.xlsx", header=0)
+data_path = os.environ.get("DATA_PATH", "../Data/numbers_data.xlsx")
+model_path = os.environ.get("MODEL_PATH", "CNN_model_number_custom.pth")
+num_classes = int(os.environ.get("NUM_CLASSES", "9"))
+data = pd.read_excel(data_path, header=0)
 
 data.pop("CHARACTER")
 groupValue, coordinates = data.pop("GROUPVALUE"), data.copy()
@@ -121,7 +125,7 @@ for fold, (trainIndex, valIndex) in enumerate(kf.split(coordinates)):
     groupValueValidation = groupValue[valIndex]
 
     # Model and optimization setup.
-    model = CNNModel()
+    model = CNNModel(num_classes=num_classes)
     model = to_cuda(model)
     optimizer = Adam(model.parameters(), lr=0.005, weight_decay=1e-4)
     criterion = CrossEntropyLoss()
@@ -251,6 +255,6 @@ print(f"Final Average Validation F1-Score: {avgValF1[-1] * 100}")
 
 # Save the model.
 # modelPath = "CNN_model_alphabet_SIBI.pth"
-modelPath = "CNN_model_number_SIBI.pth"
+modelPath = model_path
 
 torch.save(model.state_dict(), modelPath)

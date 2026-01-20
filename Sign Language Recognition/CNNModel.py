@@ -7,7 +7,7 @@ class CNNModel(Module):
     This model consists of multiple convolutional layers followed by batch normalization,
     ReLU activations, dropout, and fully connected layers for classification.
     """
-    def __init__(self):
+    def __init__(self, num_classes=26):
         """
         Initialize the CNN model with convolutional and linear layers.
         """
@@ -47,8 +47,8 @@ class CNNModel(Module):
 
         # Define the linear layers for classification.
         self.linearLayers = Sequential(
-            Linear(512, 26),
-            BatchNorm1d(26),
+            Linear(512, num_classes),
+            BatchNorm1d(num_classes),
             ReLU(),
         )
 
